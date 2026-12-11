@@ -14,6 +14,7 @@ Users `principal` and `teacher1` to `teacher14`; the password is `DEMO_PASSWORD`
 Create the database and a `.env` file (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, SECRET_KEY, DEMO_PASSWORD; see `.env.example`), then:
     .venv\Scripts\python manage.py migrate
     .venv\Scripts\python manage.py seed
+    .venv\Scripts\python manage.py seed_extras
 
 ## Tests
     .venv\Scripts\python manage.py test school

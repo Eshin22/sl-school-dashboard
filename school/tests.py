@@ -119,3 +119,12 @@ class AppTests(TestCase):
         self.client.post("/staffing/", data)
         self.assertEqual(Teaching.objects.get(classroom=data["class"], subject=data["subject"]).teacher_id,
                          data["teacher"])
+
+    def test_extra_dummy_data_fills_pages(self):
+        call_command("seed_extras", stdout=io.StringIO())
+        call_command("seed_extras", stdout=io.StringIO())  # safe to repeat
+        self.login("principal")
+        for url, text in (("/welfare/", "Mid-day meal"), ("/issues/", "tank leaking"),
+                          ("/closures/", "Heavy rain"), ("/staffing/", "4 class subject")):
+            self.assertContains(self.client.get(url), text)
+        self.assertGreaterEqual(len(sv.absence_watch(Student.objects.all())), 6)
