@@ -14,7 +14,7 @@ from .views import HEADERS, import_marks
 class AppTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed", stdout=io.StringIO())
+        call_command("seed", every=10, stdout=io.StringIO())
 
     def login(self, name):
         self.assertTrue(self.client.login(username=name, password=settings.DEMO_PASSWORD))

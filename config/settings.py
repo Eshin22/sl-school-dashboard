@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -40,6 +41,8 @@ DATABASES = {"default": {
     "NAME": env["DB_NAME"], "USER": env["DB_USER"], "PASSWORD": env["DB_PASSWORD"],
     "HOST": env["DB_HOST"], "PORT": env["DB_PORT"],
 }}
+if "test" in sys.argv:  # fast hashing for throwaway test users
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}]
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Asia/Colombo"

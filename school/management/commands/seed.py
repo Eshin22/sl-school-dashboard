@@ -22,6 +22,9 @@ LAST = ["Perera", "Fernando", "Silva", "Jayasinghe", "Bandara", "Wickramasinghe"
 class Command(BaseCommand):
     help = "Fill an empty database with synthetic demo data."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--every", type=int, default=1, help="keep every Nth school day (faster tests)")
+
     @transaction.atomic
     def handle(self, *args, **options):
         if Student.objects.exists():
@@ -50,6 +53,7 @@ class Command(BaseCommand):
             if d.weekday() < 5 and d.month not in (4, 8):
                 days.append(d)
             d += dt.timedelta(1)
+        days = days[::options["every"]]
         marks, attendance, number = [], [], 1000
         for c in classes:
             for _ in range(25):

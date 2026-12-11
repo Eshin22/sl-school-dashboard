@@ -1,0 +1,6 @@
+[run]
+branch = True
+source = school, config
+omit = */migrations/*, */test*.py, config/wsgi.py
+[report]
+show_missing = True
