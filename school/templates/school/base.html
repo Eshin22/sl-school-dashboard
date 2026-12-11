@@ -27,6 +27,7 @@
     <a href="{% url 'issues' %}" class="{% if n == 'issues' %}on{% endif %}"><i class="bi bi-tools"></i>Facility issues</a>
     <a href="{% url 'welfare' %}" class="{% if n == 'welfare' %}on{% endif %}"><i class="bi bi-heart"></i>Welfare</a>
     <a href="{% url 'watch' %}" class="{% if n == 'watch' %}on{% endif %}"><i class="bi bi-person-exclamation"></i>Dropout watch</a>
+    {% if principal %}<a href="{% url 'audit' %}" class="{% if n == 'audit' %}on{% endif %}"><i class="bi bi-shield-check"></i>Audit log</a>{% endif %}
   </nav>
   {% endwith %}
   <div class="who">

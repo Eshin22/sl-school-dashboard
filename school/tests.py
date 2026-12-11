@@ -128,3 +128,23 @@ class AppTests(TestCase):
                           ("/closures/", "Heavy rain"), ("/staffing/", "4 class subject")):
             self.assertContains(self.client.get(url), text)
         self.assertGreaterEqual(len(sv.absence_watch(Student.objects.all())), 6)
+
+    def test_audit_log_records_and_cannot_be_changed(self):
+        from django.db import DatabaseError, transaction
+        from .models import AuditLog
+        self.client.post("/login/", {"username": "principal", "password": "wrong-guess"})
+        self.login("principal")
+        student = Student.objects.first()
+        subject = student.marks.first().subject
+        self.client.post("/marks/", {"class": student.classroom_id, "subject": subject.id,
+                                     "year": 2026, "term": 1, f"s{student.id}": 99})
+        actions = set(AuditLog.objects.values_list("action", flat=True))
+        self.assertTrue({"Failed sign in", "Sign in", "Mark changed", "Change: marks"} <= actions)
+        self.assertFalse(AuditLog.objects.filter(details__contains="wrong-guess").exists())
+        for attempt in (lambda: AuditLog.objects.update(username="x"), lambda: AuditLog.objects.all().delete()):
+            with self.assertRaises(DatabaseError), transaction.atomic():
+                attempt()
+        self.assertContains(self.client.get("/audit/?action=Mark"), "-&gt; 99")
+        self.assertEqual(self.client.get("/audit/?export=1").status_code, 200)
+        self.login("teacher1")
+        self.assertEqual(self.client.get("/audit/").status_code, 403)

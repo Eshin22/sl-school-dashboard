@@ -14,12 +14,25 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from openpyxl import Workbook, load_workbook
 
+from . import audit
 from . import services as sv
 from .forms import ClosureForm, IssueForm, BarrierForm, InterventionForm, NoticeForm, StudentForm
-from .models import (TERMS, Attendance, Barrier, Closure, Issue, ClassRoom, Intervention, Mark, Notice, Student,
+from .models import (TERMS, AuditLog, Attendance, Barrier, Closure, Issue, ClassRoom, Intervention, Mark, Notice, Student,
                      Subject, Teaching)
 
 HEADERS = ["admission_no", "subject", "year", "term", "score"]
+
+
+def save_mark(user, student, subject, year, term, score):
+    """Save a mark and log the old and new value if it changed."""
+    old = Mark.objects.filter(student=student, subject=subject, year=year, term=term).values_list(
+        "score", flat=True).first()
+    if old == score:
+        return
+    Mark.objects.update_or_create(student=student, subject=subject, year=year, term=term,
+                                  defaults={"score": score})
+    audit.record(user.get_username(), "Mark changed", details=(
+        f"{student.admission_no} {subject.name} {year} T{term}: {'none' if old is None else old} -> {score}"))
 
 
 def to_int(value, default=None):
@@ -258,8 +271,7 @@ def mark_entry(request):
                 if score is None or not 0 <= score <= 100:
                     bad.append(s.name)
                     continue
-                Mark.objects.update_or_create(student=s, subject=subject, year=year, term=term,
-                                              defaults={"score": score})
+                save_mark(request.user, s, subject, year, term, score)
                 saved += 1
             messages.success(request, f"{saved} marks saved.")
             if bad:
@@ -361,8 +373,7 @@ def import_marks(user, file):
         return 0, errors
     with transaction.atomic():
         for (student, subj, year, term), score in items.items():
-            Mark.objects.update_or_create(student=student, subject=subj, year=year, term=term,
-                                          defaults={"score": score})
+            save_mark(user, student, subj, year, term, score)
     return len(items), []
 
 
@@ -496,3 +507,33 @@ def staffing(request):
             if (c.id, s.id) not in taken]
     return render(request, "school/staffing.html",
                   {"gaps": gaps, "teachers": teachers, "principal": True})
+
+
+@login_required
+def audit_log(request):
+    if not sv.is_principal(request.user):
+        raise PermissionDenied
+    who, what, day = (request.GET.get(k, "").strip() for k in ("user", "action", "date"))
+    items = AuditLog.objects.all()
+    if who:
+        items = items.filter(username__icontains=who)
+    if what:
+        items = items.filter(action__icontains=what)
+    try:
+        items = items.filter(at__date=dt.date.fromisoformat(day))
+    except ValueError:
+        day = ""
+    if "export" in request.GET:
+        book = Workbook()
+        sheet = book.active
+        sheet.append(["Time", "User", "Action", "Method", "Path", "Status", "IP", "Details"])
+        for i in items[:10000]:
+            sheet.append([timezone.localtime(i.at).strftime("%Y-%m-%d %H:%M:%S"), i.username, i.action,
+                          i.method, i.path, i.status, i.ip, i.details])
+            for cell in sheet[sheet.max_row]:
+                if isinstance(cell.value, str):
+                    cell.data_type = "s"  # never treat logged text as a formula
+        return xlsx_response(book, "audit_log.xlsx")
+    page = Paginator(items, 50).get_page(request.GET.get("page"))
+    return render(request, "school/audit.html",
+                  {"page": page, "who": who, "what": what, "day": day, "principal": True})

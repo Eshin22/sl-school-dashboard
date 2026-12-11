@@ -132,3 +132,19 @@ class Closure(models.Model):
 
     class Meta:
         ordering = ["-date"]
+
+
+class AuditLog(models.Model):
+    """Append-only: a database trigger blocks updates and deletes."""
+    at = models.DateTimeField(auto_now_add=True, db_index=True)
+    username = models.CharField(max_length=150)
+    action = models.CharField(max_length=60)
+    method = models.CharField(max_length=8, blank=True)
+    path = models.CharField(max_length=200, blank=True)
+    status = models.PositiveSmallIntegerField(null=True)
+    ip = models.GenericIPAddressField(null=True)
+    details = models.CharField(max_length=1000, blank=True)
+
+    class Meta:
+        db_table = "audit_log"
+        ordering = ["-id"]

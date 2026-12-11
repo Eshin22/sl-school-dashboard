@@ -21,4 +21,5 @@ urlpatterns = [
     path("issues/", v.issues, name="issues"),
     path("closures/", v.closures, name="closures"),
     path("staffing/", v.staffing, name="staffing"),
+    path("audit/", v.audit_log, name="audit"),
 ]

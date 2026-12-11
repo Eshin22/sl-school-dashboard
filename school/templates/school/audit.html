@@ -1,0 +1,17 @@
+{% extends "school/base.html" %}
+{% block content %}<h1>Audit log</h1>
+<form class="d-flex gap-2 flex-wrap mb-3">
+  <input name="user" value="{{ who }}" class="form-control w-auto" placeholder="User">
+  <input name="action" value="{{ what }}" class="form-control w-auto" placeholder="Action, e.g. Mark">
+  <input type="date" name="date" value="{{ day }}" class="form-control w-auto">
+  <button class="btn btn-primary">Filter</button>
+  <button class="btn btn-outline-primary" name="export" value="1">Export Excel</button>
+</form>
+<div class="panel table-responsive"><table class="table table-sm table-hover">
+<tr><th>Time</th><th>User</th><th>Action</th><th>Status</th><th>IP</th><th>Details</th></tr>
+{% for i in page %}<tr><td class="text-nowrap">{{ i.at|date:"d M Y H:i:s" }}</td><td>{{ i.username }}</td><td>{{ i.action }}</td><td>{{ i.status|default_if_none:"" }}</td><td>{{ i.ip|default_if_none:"" }}</td><td class="text-break">{{ i.details }}</td></tr>{% empty %}<tr><td colspan="6">No entries.</td></tr>{% endfor %}
+</table>
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&user={{ who|urlencode }}&action={{ what|urlencode }}&date={{ day }}">← Newer</a>{% endif %}
+<span class="mx-2">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}&user={{ who|urlencode }}&action={{ what|urlencode }}&date={{ day }}">Older →</a>{% endif %}
+</div>{% endblock %}

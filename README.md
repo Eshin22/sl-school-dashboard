@@ -6,6 +6,9 @@ Django + PostgreSQL 18 (port 5433), database `sl_school_dashboard`.
 
 *Preview with synthetic demo data.*
 
+## Audit log
+Every request, sign-in and mark change is stored in the append-only `audit_log` table. The principal can filter and export it under **Audit log**.
+
 ## Run
 Double-click `run.bat`, then open http://127.0.0.1:8000
 
