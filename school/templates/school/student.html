@@ -1,0 +1,30 @@
+{% extends "school/base.html" %}
+{% block content %}
+<header class="top"><div><h1>{{ s.name }}</h1><p>{{ s.admission_no }} · {{ s.classroom }}{% if s.guardian_phone %} · Guardian {{ s.guardian_phone }}{% endif %}</p></div>
+<div class="noprint">{% if principal %}<a class="btn btn-outline-primary" href="{% url 'student_edit' s.id %}">Edit</a> {% endif %}<button class="btn btn-primary" onclick="print()">Print report</button></div></header>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="kpi k2"><span>Average, {{ year }} T{{ term }}</span><b>{{ row.avg|floatformat:1|default:"-" }}</b></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi k4"><span>Attendance</span><b>{{ row.attendance|floatformat:0|default:"-" }}%</b></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi k5"><span>Risk level</span><b>{{ row.level }}</b></div></div>
+  <div class="col-6 col-lg-3 noprint"><div class="kpi k1"><span>Estimated chance of below 40 next term</span><b>{% if prediction is None %}-{% else %}{{ prediction }}%{% endif %}</b></div></div>
+</div>
+{% if row.reasons %}<div class="alert alert-warning">{{ row.reasons|join:" · " }}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-5"><div class="panel"><h2>Strengths and weaknesses</h2><div class="plot"><canvas id="radar"></canvas></div></div></div>
+  <div class="col-lg-7"><div class="panel"><h2>Progress</h2><div class="plot"><canvas id="trend"></canvas></div></div></div>
+  <div class="col-12"><div class="panel table-responsive"><h2>Marks</h2><table class="table">
+    <tr><th>Subject</th>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Grade</th></tr>
+    {% for name, scores, letter in table %}<tr><td>{{ name }}</td>{% for x in scores %}<td>{{ x|default_if_none:"-" }}</td>{% endfor %}<td><b>{{ letter }}</b></td></tr>{% endfor %}
+  </table></div></div>
+  <div class="col-12 noprint"><div class="panel"><h2>Follow-up actions</h2>
+    {% for n in notes %}<div class="line"><span class="{% if n.done %}text-decoration-line-through text-muted{% endif %}">{{ n.note }}</span><small>{{ n.author.username }}, {{ n.created|date:"d M" }}</small>
+      <form method="post" action="{% url 'intervention_done' n.id %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if n.done %}Reopen{% else %}Done{% endif %}</button></form></div>{% endfor %}
+    <form method="post" class="mt-3">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Add</button></form>
+  </div></div>
+</div>
+{{ charts|json_script:"data" }}
+{% endblock %}
+{% block scripts %}<script>
+const d = JSON.parse(document.getElementById('data').textContent);
+chart('radar','radar',d.radar,'Mark'); chart('trend','line',d.trend,'Average');
+</script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "school/base.html" %}
+{% block content %}<h1>Attendance</h1>
+{% if classroom %}
+<form class="d-flex gap-2 flex-wrap mb-3">
+  <select name="class" class="form-select w-auto" onchange="this.form.submit()">{% for c in classes %}<option value="{{ c.id }}" {% if c.id == classroom.id %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <input type="date" name="date" value="{{ date|date:'Y-m-d' }}" class="form-control w-auto" onchange="this.form.submit()">
+</form>
+<form method="post" class="panel">{% csrf_token %}
+<input type="hidden" name="class" value="{{ classroom.id }}"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+<p>{% if already %}Already saved; saving again updates it.{% else %}Not yet marked. Untick absent students.{% endif %}</p>
+{% for s, present in rows %}<label class="line"><span>{{ s.admission_no }} · {{ s.name }}</span><input type="checkbox" class="form-check-input" name="present" value="{{ s.id }}" {% if present %}checked{% endif %}></label>{% endfor %}
+<button class="btn btn-primary mt-3">Save attendance</button></form>
+{% else %}<div class="alert alert-info">Only class teachers and the principal can mark attendance.</div>{% endif %}
+{% endblock %}

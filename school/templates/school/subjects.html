@@ -1,0 +1,12 @@
+{% extends "school/base.html" %}
+{% block content %}
+<header class="top"><div><h1>Subject analysis</h1><p>Weakest subject first</p></div>{% include "school/filters.html" %}</header>
+<div class="panel table-responsive mb-3"><table class="table">
+<tr><th>Subject</th><th>Average</th><th>Pass rate</th><th>A grades</th></tr>
+{% for r in rows %}<tr><td>{{ r.subject__name }}</td><td>{{ r.avg|floatformat:1 }}</td><td>{{ r.pass_rate }}%</td><td>{{ r.a }}</td></tr>{% endfor %}
+</table></div>
+<div class="panel table-responsive"><h2>Class by subject heatmap</h2><table class="table text-center heat">
+<tr><th></th>{% for n in names %}<th>{{ n }}</th>{% endfor %}</tr>
+{% for c, vals in heat %}<tr><th>{{ c }}</th>{% for x in vals %}<td class="{% if x is None %}{% elif x < 45 %}h1c{% elif x < 55 %}h2c{% elif x < 65 %}h3c{% else %}h4c{% endif %}">{{ x|default_if_none:"-" }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "school/base.html" %}
+{% block content %}
+<header class="top"><div><h1>Students</h1><p>{{ page.paginator.count }} found</p></div>
+<div>{% if principal %}<a class="btn btn-primary" href="{% url 'student_new' %}">Add student</a>{% endif %}
+<a class="btn btn-outline-primary" href="{% url 'export' %}?period={{ year }}-{{ term }}&class={{ classroom.id|default:'' }}">Export Excel</a></div></header>
+<form class="d-flex gap-2 mb-3 flex-wrap">
+  <input name="q" value="{{ q }}" class="form-control w-auto" placeholder="Name or admission no">
+  <select name="class" class="form-select w-auto"><option value="">All my classes</option>{% for c in classes %}<option value="{{ c.id }}" {% if c.id == classroom.id %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <button class="btn btn-primary">Search</button>
+</form>
+<div class="panel table-responsive"><table class="table table-hover align-middle">
+<tr><th>Admission</th><th>Name</th><th>Class</th><th>Average</th><th>Change</th><th>Attendance</th><th>Risk</th></tr>
+{% for r in rows %}<tr><td>{{ r.student.admission_no }}</td><td><a href="{% url 'student' r.student.id %}">{{ r.student.name }}</a></td><td>{{ r.student.classroom }}</td>
+<td>{{ r.avg|floatformat:1 }}</td><td>{{ r.change|floatformat:1 }}</td><td>{{ r.attendance|floatformat:0 }}%</td><td>{% include "school/badge.html" with level=r.level %}</td></tr>{% endfor %}
+</table>
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q|urlencode }}&class={{ classroom.id|default:'' }}">← Previous</a>{% endif %}
+<span class="mx-2">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q|urlencode }}&class={{ classroom.id|default:'' }}">Next →</a>{% endif %}
+</div>
+{% endblock %}

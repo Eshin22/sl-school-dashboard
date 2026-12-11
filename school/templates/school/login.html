@@ -1,0 +1,11 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="login"><form method="post" class="box">{% csrf_token %}
+  <h1><i class="bi bi-mortarboard-fill"></i> EduPulse</h1>
+  <p class="text-muted">School performance dashboard</p>
+  {% if form.errors %}<div class="alert alert-danger">Wrong username or password.</div>{% endif %}
+  <input name="username" class="form-control mb-2" placeholder="Username" required autofocus>
+  <input name="password" type="password" class="form-control mb-3" placeholder="Password" required>
+  <button class="btn btn-primary w-100">Sign in</button>
+</form></div>
+{% endblock %}

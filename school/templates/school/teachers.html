@@ -1,0 +1,8 @@
+{% extends "school/base.html" %}
+{% block content %}
+<header class="top"><div><h1>Teachers and workload</h1><p>{{ year }} Term {{ term }}</p></div></header>
+<div class="panel table-responsive"><table class="table">
+<tr><th>Teacher</th><th>Subjects</th><th>Classes</th><th>Average of their classes</th></tr>
+{% for r in rows %}<tr><td>{{ r.user.get_full_name|default:r.user.username }}</td><td>{{ r.subjects }}</td><td>{{ r.load }}</td><td>{{ r.avg|default_if_none:"-" }}</td></tr>{% endfor %}
+</table><small class="text-muted">Averages depend on the class and subject, so do not use them alone to judge a teacher. Manage accounts in <a href="/admin/">Administration</a>.</small></div>
+{% endblock %}

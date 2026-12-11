@@ -1,0 +1,9 @@
+{% extends "school/base.html" %}
+{% block content %}
+<header class="top"><div><h1>At-risk students</h1><p>{{ rows|length }} need attention · {{ year }} Term {{ term }}</p></div>{% include "school/filters.html" %}</header>
+<div class="panel table-responsive"><table class="table table-hover align-middle">
+<tr><th>Student</th><th>Class</th><th>Level</th><th>Why</th><th>Next-term estimate</th></tr>
+{% for r in rows %}<tr><td><a href="{% url 'student' r.student.id %}">{{ r.student.name }}</a></td><td>{{ r.student.classroom }}</td><td>{% include "school/badge.html" with level=r.level %}</td>
+<td>{{ r.reasons|join:", " }}</td><td>{% if r.chance is None %}-{% else %}{{ r.chance }}%{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No students flagged.</td></tr>{% endfor %}
+</table><small class="text-muted">The level follows fixed rules. The estimate is a simple statistical model of falling below 40 next term; use it as a prompt to check, not a verdict.</small></div>
+{% endblock %}

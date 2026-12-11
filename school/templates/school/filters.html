@@ -1,0 +1,9 @@
+<form class="d-flex gap-2 flex-wrap noprint">
+  <select name="period" class="form-select w-auto" onchange="this.form.submit()">
+    {% for p in periods %}<option value="{{ p.0 }}-{{ p.1 }}" {% if p.0 == year and p.1 == term %}selected{% endif %}>{{ p.0 }} Term {{ p.1 }}</option>{% endfor %}
+  </select>
+  <select name="class" class="form-select w-auto" onchange="this.form.submit()">
+    <option value="">All my classes</option>
+    {% for c in classes %}<option value="{{ c.id }}" {% if c.id == classroom.id %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+</form>

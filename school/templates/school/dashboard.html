@@ -1,0 +1,37 @@
+{% extends "school/base.html" %}
+{% block content %}
+<header class="top"><div><h1>{% if principal %}School overview{% else %}My classes{% endif %}</h1><p>{{ year }} · Term {{ term }}</p></div>{% include "school/filters.html" %}</header>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl"><div class="kpi k1"><span>Students</span><b>{{ total_students }}</b></div></div>
+  <div class="col-6 col-xl"><div class="kpi k2"><span>Average mark</span><b>{{ avg|default_if_none:"-" }}</b></div></div>
+  <div class="col-6 col-xl"><div class="kpi k3"><span>Pass rate</span><b>{{ pass_rate|default_if_none:"-" }}%</b></div></div>
+  <div class="col-6 col-xl"><div class="kpi k4"><span>Attendance (all dates)</span><b>{{ attendance|default_if_none:"-" }}%</b></div></div>
+  <div class="col-12 col-xl"><div class="kpi k5"><span>High-risk students</span><b>{{ high }}</b></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="panel"><h2>Subject averages</h2><div class="plot"><canvas id="subject"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="panel"><h2>Grade letters</h2><div class="plot"><canvas id="letters"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Term trend</h2><div class="plot"><canvas id="trend"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Grade comparison</h2><div class="plot"><canvas id="grade"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="panel"><h2>Needs attention</h2>
+    {% for r in worry %}<div class="line"><a href="{% url 'student' r.student.id %}">{{ r.student.name }}</a><small>{{ r.student.classroom }}</small>{% include "school/badge.html" with level=r.level %}</div>{% empty %}<p>No students flagged.</p>{% endfor %}
+  </div></div>
+  <div class="col-lg-4"><div class="panel"><h2>Top performers</h2>
+    {% for r in top %}<div class="line"><a href="{% url 'student' r.student.id %}">{{ r.student.name }}</a><small>{{ r.student.classroom }}</small><b>{{ r.avg|floatformat:1 }}</b></div>{% endfor %}
+  </div></div>
+  <div class="col-lg-4"><div class="panel"><h2>O/L readiness (grades 10-11)</h2>
+    {% for r in ol_ready %}<div class="mb-2">{{ r.name }} <b class="float-end">{{ r.pct }}%</b><div class="progress"><div class="progress-bar" style="width:{{ r.pct }}%"></div></div></div>{% empty %}<p>No grade 10 or 11 classes here.</p>{% endfor %}
+    <small class="text-muted">Share of marks at or above the pass mark.</small>
+  </div></div>
+  <div class="col-12"><div class="panel"><h2>Notices</h2>
+    {% for n in notices %}<p><b>{{ n.title }}</b>: {{ n.body }} <small class="text-muted">{{ n.created|date:"d M Y" }}</small></p>{% endfor %}
+    {% if principal %}<form method="post" class="noprint">{% csrf_token %}{{ form.as_p }}<button class="btn btn-sm btn-primary">Post notice</button></form>{% endif %}
+  </div></div>
+</div>
+{{ charts|json_script:"data" }}
+{% endblock %}
+{% block scripts %}<script>
+const d = JSON.parse(document.getElementById('data').textContent);
+chart('subject','bar',d.subject,'Average'); chart('letters','doughnut',d.letters,'Marks');
+chart('trend','line',d.trend,'Average'); chart('grade','bar',d.grade,'Average');
+</script>{% endblock %}

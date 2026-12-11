@@ -1,0 +1,50 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPulse School Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="{% static 'app.css' %}" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<aside class="side">
+  <div class="brand"><i class="bi bi-mortarboard-fill"></i> EduPulse <small>Sri Lanka</small></div>
+  {% with n=request.resolver_match.url_name %}
+  <nav>
+    <a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' %}on{% endif %}"><i class="bi bi-grid-1x2"></i>Dashboard</a>
+    <a href="{% url 'students' %}" class="{% if n == 'students' or n == 'student' %}on{% endif %}"><i class="bi bi-people"></i>Students</a>
+    <a href="{% url 'at_risk' %}" class="{% if n == 'at_risk' %}on{% endif %}"><i class="bi bi-exclamation-triangle"></i>At risk</a>
+    <a href="{% url 'subjects' %}" class="{% if n == 'subjects' %}on{% endif %}"><i class="bi bi-book"></i>Subjects</a>
+    {% if principal %}<a href="{% url 'teachers' %}" class="{% if n == 'teachers' %}on{% endif %}"><i class="bi bi-person-badge"></i>Teachers</a>{% endif %}
+    <a href="{% url 'marks' %}" class="{% if n == 'marks' %}on{% endif %}"><i class="bi bi-pencil-square"></i>Enter marks</a>
+    <a href="{% url 'attendance' %}" class="{% if n == 'attendance' %}on{% endif %}"><i class="bi bi-calendar-check"></i>Attendance</a>
+    <a href="{% url 'upload' %}" class="{% if n == 'upload' %}on{% endif %}"><i class="bi bi-upload"></i>Excel upload</a>
+  </nav>
+  {% endwith %}
+  <div class="who">
+    <div>{{ user.get_full_name|default:user.username }}</div>
+    <a href="{% url 'password' %}">Change password</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light mt-2">Sign out</button></form>
+  </div>
+</aside>
+{% endif %}
+<main class="{% if user.is_authenticated %}main{% endif %}">
+  {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}success{% endif %}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script>
+function chart(id, type, d, label) {
+  const el = document.getElementById(id); if (!el) return;
+  const round = type === 'doughnut', radar = type === 'radar';
+  new Chart(el, {type, data: {labels: d.labels, datasets: [{label, data: d.data,
+    backgroundColor: round ? ['#16a34a','#0d9488','#2563eb','#f59e0b','#dc2626'] : (type === 'bar' ? '#4f46e5' : 'rgba(79,70,229,.18)'),
+    borderColor: round ? '#fff' : '#4f46e5', borderRadius: 6, fill: true, tension: .35}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: round, position: 'right'}},
+      scales: round ? {} : radar ? {r: {min: 0, max: 100}} : {y: {min: 0, max: 100}}}});
+}
+</script>
+{% block scripts %}{% endblock %}
+</body></html>
