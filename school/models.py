@@ -97,3 +97,15 @@ class Notice(models.Model):
 
     class Meta:
         ordering = ["-created"]
+
+
+class Barrier(models.Model):
+    """Something making school harder for a student. Sensitive: class teacher and principal only."""
+    KINDS = [("money", "Financial difficulty"), ("meals", "Missing meals"), ("transport", "Transport"),
+             ("health", "Health"), ("special", "Special learning needs"), ("family", "Family situation")]
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="barriers")
+    kind = models.CharField(max_length=10, choices=KINDS)
+    support = models.CharField("support given", max_length=200, blank=True)
+
+    class Meta:
+        unique_together = ("student", "kind")

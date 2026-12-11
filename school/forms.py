@@ -1,5 +1,5 @@
 from django import forms
-from .models import Intervention, Notice, Student
+from .models import Barrier, Intervention, Notice, Student
 
 
 class StudentForm(forms.ModelForm):
@@ -20,3 +20,9 @@ class NoticeForm(forms.ModelForm):
         model = Notice
         fields = ["title", "body"]
         widgets = {"body": forms.Textarea(attrs={"rows": 2})}
+
+
+class BarrierForm(forms.ModelForm):
+    class Meta:
+        model = Barrier
+        fields = ["student", "kind", "support"]

@@ -1,0 +1,8 @@
+{% extends "school/base.html" %}
+{% block content %}<h1>Student welfare</h1>
+<p class="text-muted">Confidential. Record only what helps you support the student.</p>
+<div class="row g-3 mb-3">{% for label, n in summary %}<div class="col-6 col-lg-2"><div class="kpi k1"><span>{{ label }}</span><b>{{ n }}</b></div></div>{% endfor %}</div>
+<div class="panel table-responsive mb-3"><table class="table"><tr><th>Student</th><th>Class</th><th>Need</th><th>Support given</th></tr>
+{% for i in items %}<tr><td><a href="{% url 'student' i.student.id %}">{{ i.student.name }}</a></td><td>{{ i.student.classroom }}</td><td>{{ i.get_kind_display }}</td><td>{{ i.support|default:"-" }}</td></tr>{% empty %}<tr><td colspan="4">Nothing recorded.</td></tr>{% endfor %}
+</table></div>
+<form method="post" class="panel" style="max-width:520px">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Add</button></form>{% endblock %}

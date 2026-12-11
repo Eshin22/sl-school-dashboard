@@ -81,3 +81,10 @@ class AppTests(TestCase):
         self.assertGreaterEqual(row["streak"], 3)
         self.login("teacher1")
         self.assertEqual(self.client.get("/watch/").status_code, 200)
+
+    def test_welfare_limited_to_own_class(self):
+        self.login("teacher1")
+        other = Student.objects.exclude(classroom__class_teacher__username="teacher1").first()
+        response = self.client.post("/welfare/", {"student": other.id, "kind": "money"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(other.barriers.exists())

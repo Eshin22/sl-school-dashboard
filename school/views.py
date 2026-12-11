@@ -13,8 +13,8 @@ from django.views.decorators.http import require_POST
 from openpyxl import Workbook, load_workbook
 
 from . import services as sv
-from .forms import InterventionForm, NoticeForm, StudentForm
-from .models import (TERMS, Attendance, ClassRoom, Intervention, Mark, Notice, Student,
+from .forms import BarrierForm, InterventionForm, NoticeForm, StudentForm
+from .models import (TERMS, Attendance, Barrier, ClassRoom, Intervention, Mark, Notice, Student,
                      Subject, Teaching)
 
 HEADERS = ["admission_no", "subject", "year", "term", "score"]
@@ -382,3 +382,21 @@ def watch(request):
     ctx = base_context(request)
     ctx["rows"] = sv.absence_watch(ctx["students_qs"])
     return render(request, "school/watch.html", ctx)
+
+
+@login_required
+def welfare(request):
+    ctx = base_context(request)
+    mine = sv.students_for(request.user)
+    if not ctx["principal"]:
+        mine = mine.filter(classroom__class_teacher=request.user)
+    form = BarrierForm(request.POST or None)
+    form.fields["student"].queryset = mine
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Support need recorded.")
+        return redirect("welfare")
+    items = Barrier.objects.filter(student__in=mine).select_related("student__classroom")
+    summary = [(label, sum(i.kind == key for i in items)) for key, label in Barrier.KINDS]
+    ctx.update(form=form, items=items.order_by("student__name"), summary=summary)
+    return render(request, "school/welfare.html", ctx)
