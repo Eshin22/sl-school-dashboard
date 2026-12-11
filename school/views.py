@@ -2,6 +2,7 @@ import datetime as dt
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -447,3 +448,24 @@ def closures(request):
     return render(request, "school/closures.html", {
         "form": form, "principal": principal, "items": items,
         "owed": sum(not i.recovered for i in items)})
+
+
+@login_required
+def staffing(request):
+    if not sv.is_principal(request.user):
+        raise PermissionDenied
+    teachers = User.objects.filter(groups__name="Teacher", is_active=True).annotate(
+        load=Count("teaching")).order_by("load", "username")
+    if request.method == "POST":
+        room = get_object_or_404(ClassRoom, pk=to_int(request.POST.get("class")))
+        subject = get_object_or_404(Subject, pk=to_int(request.POST.get("subject")))
+        teacher = get_object_or_404(teachers, pk=to_int(request.POST.get("teacher")))
+        Teaching.objects.update_or_create(classroom=room, subject=subject,
+                                          defaults={"teacher": teacher})
+        messages.success(request, f"{subject} in {room} assigned.")
+        return redirect("staffing")
+    taken = set(Teaching.objects.values_list("classroom", "subject"))
+    gaps = [(c, s) for c in ClassRoom.objects.all() for s in Subject.objects.all()
+            if (c.id, s.id) not in taken]
+    return render(request, "school/staffing.html",
+                  {"gaps": gaps, "teachers": teachers, "principal": True})

@@ -19,6 +19,7 @@
     <a href="{% url 'at_risk' %}" class="{% if n == 'at_risk' %}on{% endif %}"><i class="bi bi-exclamation-triangle"></i>At risk</a>
     <a href="{% url 'subjects' %}" class="{% if n == 'subjects' %}on{% endif %}"><i class="bi bi-book"></i>Subjects</a>
     {% if principal %}<a href="{% url 'teachers' %}" class="{% if n == 'teachers' %}on{% endif %}"><i class="bi bi-person-badge"></i>Teachers</a>{% endif %}
+    {% if principal %}<a href="{% url 'staffing' %}" class="{% if n == 'staffing' %}on{% endif %}"><i class="bi bi-person-plus"></i>Staffing gaps</a>{% endif %}
     <a href="{% url 'marks' %}" class="{% if n == 'marks' %}on{% endif %}"><i class="bi bi-pencil-square"></i>Enter marks</a>
     <a href="{% url 'attendance' %}" class="{% if n == 'attendance' %}on{% endif %}"><i class="bi bi-calendar-check"></i>Attendance</a>
     <a href="{% url 'upload' %}" class="{% if n == 'upload' %}on{% endif %}"><i class="bi bi-upload"></i>Excel upload</a>

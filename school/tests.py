@@ -107,3 +107,15 @@ class AppTests(TestCase):
         room = ClassRoom.objects.get(class_teacher__username="teacher1")
         self.client.post("/attendance/", {"class": room.id, "date": "2026-12-08"})
         self.assertFalse(Attendance.objects.filter(date="2026-12-08").exists())
+
+    def test_staffing_gap_can_be_filled(self):
+        from .models import Teaching
+        item = Teaching.objects.first()
+        data = {"class": item.classroom_id, "subject": item.subject_id,
+                "teacher": User.objects.get(username="teacher2").id}
+        item.delete()
+        self.login("principal")
+        self.assertContains(self.client.get("/staffing/"), "1 class subject")
+        self.client.post("/staffing/", data)
+        self.assertEqual(Teaching.objects.get(classroom=data["class"], subject=data["subject"]).teacher_id,
+                         data["teacher"])

@@ -1,0 +1,6 @@
+{% extends "school/base.html" %}
+{% block content %}<h1>Staffing gaps</h1>
+<p class="text-muted">{{ gaps|length }} class subject(s) have no teacher. Teachers with the lightest load are listed first.</p>
+<div class="panel">{% for c, s in gaps %}<form method="post" class="line">{% csrf_token %}<span>{{ c }} · {{ s }}</span><input type="hidden" name="class" value="{{ c.id }}"><input type="hidden" name="subject" value="{{ s.id }}">
+<select name="teacher" class="form-select w-auto">{% for t in teachers %}<option value="{{ t.id }}">{{ t.username }} ({{ t.load }})</option>{% endfor %}</select><button class="btn btn-sm btn-primary">Assign</button></form>
+{% empty %}<p>Every class subject has a teacher.</p>{% endfor %}</div>{% endblock %}
