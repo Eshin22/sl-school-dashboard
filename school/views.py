@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from openpyxl import Workbook, load_workbook
 
-from . import audit
+from . import audit, audit_text
 from . import services as sv
 from .forms import ClosureForm, IssueForm, BarrierForm, InterventionForm, NoticeForm, StudentForm
 from .models import (TERMS, AuditLog, Attendance, Barrier, Closure, Issue, ClassRoom, Intervention, Mark, Notice, Student,
@@ -514,7 +514,11 @@ def audit_log(request):
     if not sv.is_principal(request.user):
         raise PermissionDenied
     who, what, day = (request.GET.get(k, "").strip() for k in ("user", "action", "date"))
+    show_views = request.GET.get("views") == "1"
     items = AuditLog.objects.all()
+    if not show_views:
+        items = items.exclude(action__startswith="View: ")
+    names = audit_text.lookups()
     if who:
         items = items.filter(username__icontains=who)
     if what:
@@ -526,14 +530,17 @@ def audit_log(request):
     if "export" in request.GET:
         book = Workbook()
         sheet = book.active
-        sheet.append(["Time", "User", "Action", "Method", "Path", "Status", "IP", "Details"])
+        sheet.append(["Time", "User", "Activity", "Result", "IP", "Action", "Path", "Details"])
         for i in items[:10000]:
-            sheet.append([timezone.localtime(i.at).strftime("%Y-%m-%d %H:%M:%S"), i.username, i.action,
-                          i.method, i.path, i.status, i.ip, i.details])
+            sheet.append([timezone.localtime(i.at).strftime("%Y-%m-%d %H:%M:%S"), i.username,
+                          audit_text.describe(i, *names), audit_text.result(i.status), i.ip,
+                          i.action, i.path, i.details])
             for cell in sheet[sheet.max_row]:
                 if isinstance(cell.value, str):
                     cell.data_type = "s"  # never treat logged text as a formula
         return xlsx_response(book, "audit_log.xlsx")
     page = Paginator(items, 50).get_page(request.GET.get("page"))
-    return render(request, "school/audit.html",
-                  {"page": page, "who": who, "what": what, "day": day, "principal": True})
+    for i in page:
+        i.text, i.result = audit_text.describe(i, *names), audit_text.result(i.status)
+    return render(request, "school/audit.html", {"page": page, "who": who, "what": what, "day": day,
+                                                 "views": "1" if show_views else "", "principal": True})

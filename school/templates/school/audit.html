@@ -4,14 +4,15 @@
   <input name="user" value="{{ who }}" class="form-control w-auto" placeholder="User">
   <input name="action" value="{{ what }}" class="form-control w-auto" placeholder="Action, e.g. Mark">
   <input type="date" name="date" value="{{ day }}" class="form-control w-auto">
+  <label class="d-flex align-items-center gap-2"><input type="checkbox" name="views" value="1" {% if views %}checked{% endif %}> Include page views</label>
   <button class="btn btn-primary">Filter</button>
   <button class="btn btn-outline-primary" name="export" value="1">Export Excel</button>
 </form>
 <div class="panel table-responsive"><table class="table table-sm table-hover">
-<tr><th>Time</th><th>User</th><th>Action</th><th>Status</th><th>IP</th><th>Details</th></tr>
-{% for i in page %}<tr><td class="text-nowrap">{{ i.at|date:"d M Y H:i:s" }}</td><td>{{ i.username }}</td><td>{{ i.action }}</td><td>{{ i.status|default_if_none:"" }}</td><td>{{ i.ip|default_if_none:"" }}</td><td class="text-break">{{ i.details }}</td></tr>{% empty %}<tr><td colspan="6">No entries.</td></tr>{% endfor %}
+<tr><th>When</th><th>Who</th><th>What happened</th><th>Result</th></tr>
+{% for i in page %}<tr><td class="text-nowrap">{{ i.at|date:"d M Y, g:i A" }}</td><td>{{ i.username }}</td><td>{{ i.text }}</td><td><span class="badge text-bg-{% if i.result == 'OK' %}success{% else %}danger{% endif %}">{{ i.result }}</span></td></tr>{% empty %}<tr><td colspan="4">Nothing to show.</td></tr>{% endfor %}
 </table>
-{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&user={{ who|urlencode }}&action={{ what|urlencode }}&date={{ day }}">← Newer</a>{% endif %}
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&user={{ who|urlencode }}&action={{ what|urlencode }}&date={{ day }}&views={{ views }}">← Newer</a>{% endif %}
 <span class="mx-2">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-{% if page.has_next %}<a href="?page={{ page.next_page_number }}&user={{ who|urlencode }}&action={{ what|urlencode }}&date={{ day }}">Older →</a>{% endif %}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}&user={{ who|urlencode }}&action={{ what|urlencode }}&date={{ day }}&views={{ views }}">Older →</a>{% endif %}
 </div>{% endblock %}

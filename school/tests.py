@@ -144,7 +144,7 @@ class AppTests(TestCase):
         for attempt in (lambda: AuditLog.objects.update(username="x"), lambda: AuditLog.objects.all().delete()):
             with self.assertRaises(DatabaseError), transaction.atomic():
                 attempt()
-        self.assertContains(self.client.get("/audit/?action=Mark"), "-&gt; 99")
+        self.assertContains(self.client.get("/audit/?action=Mark"), "to 99")
         self.assertEqual(self.client.get("/audit/?export=1").status_code, 200)
         self.login("teacher1")
         self.assertEqual(self.client.get("/audit/").status_code, 403)

@@ -27,7 +27,7 @@ class AuditMiddleware:
     def __call__(self, request):
         user = request.user.get_username()  # read first: logout clears it
         response = self.get_response(request)
-        if request.path.startswith(("/static/", "/favicon", "/login", "/logout")):
+        if not user or request.path.startswith(("/static/", "/favicon", "/login", "/logout")):
             return response
         match = request.resolver_match
         name = (match.url_name or match.view_name) if match else "unknown"
