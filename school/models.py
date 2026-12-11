@@ -1,0 +1,99 @@
+from django.contrib.auth.models import User
+from django.core.validators import MaxValueValidator
+from django.db import models
+
+TERMS = [(1, "Term 1"), (2, "Term 2"), (3, "Term 3")]
+
+
+class ClassRoom(models.Model):
+    grade = models.PositiveSmallIntegerField()
+    section = models.CharField(max_length=2)
+    class_teacher = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL,
+                                      related_name="classes")
+
+    class Meta:
+        ordering = ["grade", "section"]
+        unique_together = ("grade", "section")
+
+    def __str__(self):
+        return f"Grade {self.grade}-{self.section}"
+
+
+class Subject(models.Model):
+    name = models.CharField(max_length=60, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Teaching(models.Model):
+    """Which teacher teaches which subject to which class."""
+    teacher = models.ForeignKey(User, on_delete=models.CASCADE, related_name="teaching")
+    classroom = models.ForeignKey(ClassRoom, on_delete=models.CASCADE)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("classroom", "subject")
+
+    def __str__(self):
+        return f"{self.teacher.username}: {self.subject} {self.classroom}"
+
+
+class Student(models.Model):
+    admission_no = models.CharField(max_length=20, unique=True)
+    name = models.CharField(max_length=100)
+    gender = models.CharField(max_length=1, choices=[("M", "Male"), ("F", "Female")])
+    classroom = models.ForeignKey(ClassRoom, on_delete=models.PROTECT, related_name="students")
+    guardian_phone = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return f"{self.admission_no} {self.name}"
+
+
+class Mark(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="marks")
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    year = models.PositiveSmallIntegerField()
+    term = models.PositiveSmallIntegerField(choices=TERMS)
+    score = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+
+    class Meta:
+        unique_together = ("student", "subject", "year", "term")
+        indexes = [models.Index(fields=["year", "term"])]
+
+
+class Attendance(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="attendance")
+    date = models.DateField(db_index=True)
+    present = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ("student", "date")
+
+
+class Intervention(models.Model):
+    """A follow-up action recorded for a student."""
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="interventions")
+    author = models.ForeignKey(User, on_delete=models.PROTECT)
+    note = models.TextField(max_length=1000)
+    done = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["done", "-created"]
+
+
+class Notice(models.Model):
+    title = models.CharField(max_length=120)
+    body = models.TextField(max_length=1000)
+    author = models.ForeignKey(User, on_delete=models.PROTECT)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created"]
