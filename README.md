@@ -2,6 +2,10 @@
 
 Django + PostgreSQL 18 (port 5433), database `sl_school_dashboard`.
 
+![Principal dashboard with summary cards and charts](docs/dashboard.png)
+
+*Preview with synthetic demo data.*
+
 ## Run
 Double-click `run.bat`, then open http://127.0.0.1:8000
 
