@@ -18,4 +18,5 @@ urlpatterns = [
     path("interventions/<int:pk>/done/", v.intervention_done, name="intervention_done"),
     path("watch/", v.watch, name="watch"),
     path("welfare/", v.welfare, name="welfare"),
+    path("issues/", v.issues, name="issues"),
 ]

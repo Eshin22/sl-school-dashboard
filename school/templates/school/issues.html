@@ -1,0 +1,7 @@
+{% extends "school/base.html" %}
+{% block content %}<h1>Facility issues</h1>
+<div class="panel table-responsive mb-3"><table class="table align-middle"><tr><th>Type</th><th>Description</th><th>Reported</th><th>Status</th></tr>
+{% for i in items %}<tr><td>{{ i.get_category_display }}{% if i.urgent %} <span class="badge text-bg-danger">Urgent</span>{% endif %}</td><td>{{ i.description }}</td><td>{{ i.reporter.username }}, {{ i.created|date:"d M" }}</td>
+<td>{% if principal %}<form method="post">{% csrf_token %}<button name="toggle" value="{{ i.id }}" class="btn btn-sm btn-outline-secondary">{% if i.resolved %}Resolved · reopen{% else %}Mark resolved{% endif %}</button></form>{% else %}{{ i.resolved|yesno:"Resolved,Open" }}{% endif %}</td></tr>{% empty %}<tr><td colspan="4">No issues reported.</td></tr>{% endfor %}
+</table></div>
+<form method="post" class="panel" style="max-width:520px">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Report</button></form>{% endblock %}

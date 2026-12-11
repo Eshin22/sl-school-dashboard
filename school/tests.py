@@ -88,3 +88,14 @@ class AppTests(TestCase):
         response = self.client.post("/welfare/", {"student": other.id, "kind": "money"})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(other.barriers.exists())
+
+    def test_only_principal_resolves_issues(self):
+        self.login("teacher1")
+        self.client.post("/issues/", {"category": "water", "description": "Tank leaking"})
+        from .models import Issue
+        item = Issue.objects.get()
+        self.assertEqual(self.client.post("/issues/", {"toggle": item.id}).status_code, 403)
+        self.login("principal")
+        self.client.post("/issues/", {"toggle": item.id})
+        item.refresh_from_db()
+        self.assertTrue(item.resolved)

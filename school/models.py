@@ -109,3 +109,17 @@ class Barrier(models.Model):
 
     class Meta:
         unique_together = ("student", "kind")
+
+
+class Issue(models.Model):
+    CATEGORIES = [("water", "Water"), ("toilet", "Sanitation"), ("safety", "Building safety"),
+                  ("weather", "Flood or storm damage"), ("equipment", "Furniture or equipment")]
+    category = models.CharField(max_length=10, choices=CATEGORIES)
+    description = models.CharField(max_length=300)
+    urgent = models.BooleanField(default=False)
+    resolved = models.BooleanField(default=False)
+    reporter = models.ForeignKey(User, on_delete=models.PROTECT)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["resolved", "-urgent", "-created"]

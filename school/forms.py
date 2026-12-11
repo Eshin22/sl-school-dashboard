@@ -1,5 +1,5 @@
 from django import forms
-from .models import Barrier, Intervention, Notice, Student
+from .models import Barrier, Issue, Intervention, Notice, Student
 
 
 class StudentForm(forms.ModelForm):
@@ -26,3 +26,9 @@ class BarrierForm(forms.ModelForm):
     class Meta:
         model = Barrier
         fields = ["student", "kind", "support"]
+
+
+class IssueForm(forms.ModelForm):
+    class Meta:
+        model = Issue
+        fields = ["category", "description", "urgent"]

@@ -13,8 +13,8 @@ from django.views.decorators.http import require_POST
 from openpyxl import Workbook, load_workbook
 
 from . import services as sv
-from .forms import BarrierForm, InterventionForm, NoticeForm, StudentForm
-from .models import (TERMS, Attendance, Barrier, ClassRoom, Intervention, Mark, Notice, Student,
+from .forms import IssueForm, BarrierForm, InterventionForm, NoticeForm, StudentForm
+from .models import (TERMS, Attendance, Barrier, Issue, ClassRoom, Intervention, Mark, Notice, Student,
                      Subject, Teaching)
 
 HEADERS = ["admission_no", "subject", "year", "term", "score"]
@@ -400,3 +400,25 @@ def welfare(request):
     summary = [(label, sum(i.kind == key for i in items)) for key, label in Barrier.KINDS]
     ctx.update(form=form, items=items.order_by("student__name"), summary=summary)
     return render(request, "school/welfare.html", ctx)
+
+
+@login_required
+def issues(request):
+    principal = sv.is_principal(request.user)
+    form = IssueForm()
+    if request.method == "POST":
+        if "toggle" in request.POST:
+            if not principal:
+                raise PermissionDenied
+            item = get_object_or_404(Issue, pk=to_int(request.POST["toggle"]))
+            item.resolved = not item.resolved
+            item.save(update_fields=["resolved"])
+            return redirect("issues")
+        form = IssueForm(request.POST)
+        if form.is_valid():
+            form.instance.reporter = request.user
+            form.save()
+            messages.success(request, "Issue reported.")
+            return redirect("issues")
+    return render(request, "school/issues.html", {
+        "form": form, "principal": principal, "items": Issue.objects.select_related("reporter")})
