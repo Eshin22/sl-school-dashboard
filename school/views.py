@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Avg, Count, Q
+from django.db.models.functions import TruncMonth
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -84,8 +85,24 @@ def dashboard(request):
     if ctx["principal"]:
         gaps = ClassRoom.objects.count() * Subject.objects.count() - Teaching.objects.count()
         actions.append(("staffing", "Subjects without teacher", gaps))
+    months = list(Attendance.objects.filter(student__in=ctx["students_qs"])
+                  .annotate(m=TruncMonth("date")).values("m")
+                  .annotate(n=Count("id"), here=Count("id", filter=Q(present=True))).order_by("m"))
+    genders = list(now.values("student__gender").annotate(a=Avg("score")).order_by("student__gender"))
+    ranking = list(now.values("student__classroom__grade", "student__classroom__section")
+                   .annotate(a=Avg("score")).order_by("-a"))
+    extra = {
+        "months": {"labels": [r["m"].strftime("%b %Y") for r in months],
+                   "data": [round(100 * r["here"] / r["n"], 1) for r in months]},
+        "gender": {"labels": [{"M": "Boys", "F": "Girls"}[r["student__gender"]] for r in genders],
+                   "data": [round(float(r["a"]), 1) for r in genders]},
+        "risk": {"labels": ["Low", "Medium", "High"],
+                 "data": [sum(r["level"] == x for r in rows) for x in ("Low", "Medium", "High")]},
+        "ranking": {"labels": [f"{r['student__classroom__grade']}-{r['student__classroom__section']}" for r in ranking],
+                    "data": [round(float(r["a"]), 1) for r in ranking]},
+    }
     ctx.update(
-        actions=actions, form=form, total_students=len(rows),
+        extra=extra, actions=actions, form=form, total_students=len(rows),
         avg=mean(r["avg"] for r in rows), attendance=mean(r["attendance"] for r in rows),
         pass_rate=round(100 * now.filter(score__gte=sv.PASS_MARK).count() / total, 1) if total else None,
         high=sum(r["level"] == "High" for r in rows),

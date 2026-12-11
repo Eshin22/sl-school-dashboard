@@ -16,6 +16,10 @@
   <div class="col-lg-4"><div class="panel"><h2>Grade letters</h2><div class="plot"><canvas id="letters"></canvas></div></div></div>
   <div class="col-lg-6"><div class="panel"><h2>Term trend</h2><div class="plot"><canvas id="trend"></canvas></div></div></div>
   <div class="col-lg-6"><div class="panel"><h2>Grade comparison</h2><div class="plot"><canvas id="grade"></canvas></div></div></div>
+  <div class="col-lg-8"><div class="panel"><h2>Monthly attendance %</h2><div class="plot"><canvas id="months"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="panel"><h2>Risk levels (students)</h2><div class="plot"><canvas id="risk"></canvas></div></div></div>
+  <div class="col-lg-8"><div class="panel"><h2>Class ranking by average</h2><div class="plot"><canvas id="ranking"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="panel"><h2>Boys and girls average</h2><div class="plot"><canvas id="gender"></canvas></div></div></div>
   <div class="col-lg-4"><div class="panel"><h2>Needs attention</h2>
     {% for r in worry %}<div class="line"><a href="{% url 'student' r.student.id %}">{{ r.student.name }}</a><small>{{ r.student.classroom }}</small>{% include "school/badge.html" with level=r.level %}</div>{% empty %}<p>No students flagged.</p>{% endfor %}
   </div></div>
@@ -32,9 +36,13 @@
   </div></div>
 </div>
 {{ charts|json_script:"data" }}
+{{ extra|json_script:"extra" }}
 {% endblock %}
 {% block scripts %}<script>
 const d = JSON.parse(document.getElementById('data').textContent);
 chart('subject','bar',d.subject,'Average'); chart('letters','doughnut',d.letters,'Marks');
-chart('trend','line',d.trend,'Average'); chart('grade','bar',d.grade,'Average');
+chart('trend','line',d.trend,'Average');
+const x = JSON.parse(document.getElementById('extra').textContent);
+chart('months','line',x.months,'Attendance %'); chart('ranking','bar',x.ranking,'Average'); chart('gender','bar',x.gender,'Average');
+new Chart(document.getElementById('risk'), {type:'doughnut', data:{labels:x.risk.labels, datasets:[{data:x.risk.data, backgroundColor:['#16a34a','#f59e0b','#dc2626']}]}, options:{maintainAspectRatio:false}}); chart('grade','bar',d.grade,'Average');
 </script>{% endblock %}
