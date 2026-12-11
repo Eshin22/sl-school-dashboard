@@ -74,8 +74,18 @@ def dashboard(request):
                     subject__name__in=["Mathematics", "Science", "English"])
     ol_ready = ol.values("subject__name").annotate(
         n=Count("id"), ok=Count("id", filter=Q(score__gte=sv.PASS_MARK))).order_by("subject__name")
+    followups = Intervention.objects.filter(student__in=ctx["students_qs"], done=False).count()
+    actions = [
+        ("watch", "On dropout watch", len(sv.absence_watch(ctx["students_qs"]))),
+        ("students", "Open follow-ups", followups),
+        ("issues", "Urgent facility issues", Issue.objects.filter(urgent=True, resolved=False).count()),
+        ("closures", "Lost days to recover", Closure.objects.filter(recovered=False).count()),
+    ]
+    if ctx["principal"]:
+        gaps = ClassRoom.objects.count() * Subject.objects.count() - Teaching.objects.count()
+        actions.append(("staffing", "Subjects without teacher", gaps))
     ctx.update(
-        form=form, total_students=len(rows),
+        actions=actions, form=form, total_students=len(rows),
         avg=mean(r["avg"] for r in rows), attendance=mean(r["attendance"] for r in rows),
         pass_rate=round(100 * now.filter(score__gte=sv.PASS_MARK).count() / total, 1) if total else None,
         high=sum(r["level"] == "High" for r in rows),

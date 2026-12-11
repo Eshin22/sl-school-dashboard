@@ -8,6 +8,9 @@
   <div class="col-6 col-xl"><div class="kpi k4"><span>Attendance (all dates)</span><b>{{ attendance|default_if_none:"-" }}%</b></div></div>
   <div class="col-12 col-xl"><div class="kpi k5"><span>High-risk students</span><b>{{ high }}</b></div></div>
 </div>
+<div class="row g-3 mb-3 noprint">
+  {% for name, label, n in actions %}<div class="col-6 col-xl"><a class="act {% if n %}hot{% endif %}" href="{% url name %}"><b>{{ n }}</b><span>{{ label }}</span></a></div>{% endfor %}
+</div>
 <div class="row g-3">
   <div class="col-lg-8"><div class="panel"><h2>Subject averages</h2><div class="plot"><canvas id="subject"></canvas></div></div></div>
   <div class="col-lg-4"><div class="panel"><h2>Grade letters</h2><div class="plot"><canvas id="letters"></canvas></div></div></div>
