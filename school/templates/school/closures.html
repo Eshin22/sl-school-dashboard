@@ -1,0 +1,7 @@
+{% extends "school/base.html" %}
+{% block content %}<h1>School closures</h1>
+<p class="text-muted">{{ owed }} lost day(s) still to be recovered.</p>
+<div class="panel table-responsive mb-3"><table class="table align-middle"><tr><th>Date</th><th>Reason</th><th>Lessons</th></tr>
+{% for i in items %}<tr><td>{{ i.date|date:"d M Y" }}</td><td>{{ i.reason }}</td><td>{% if principal %}<form method="post">{% csrf_token %}<button name="toggle" value="{{ i.id }}" class="btn btn-sm btn-outline-secondary">{% if i.recovered %}Recovered · undo{% else %}Mark recovered{% endif %}</button></form>{% else %}{{ i.recovered|yesno:"Recovered,Owed" }}{% endif %}</td></tr>{% empty %}<tr><td colspan="3">No closures recorded.</td></tr>{% endfor %}
+</table></div>
+{% if principal %}<form method="post" class="panel" style="max-width:520px">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Add closure</button></form>{% endif %}{% endblock %}

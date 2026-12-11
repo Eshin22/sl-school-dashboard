@@ -13,8 +13,8 @@ from django.views.decorators.http import require_POST
 from openpyxl import Workbook, load_workbook
 
 from . import services as sv
-from .forms import IssueForm, BarrierForm, InterventionForm, NoticeForm, StudentForm
-from .models import (TERMS, Attendance, Barrier, Issue, ClassRoom, Intervention, Mark, Notice, Student,
+from .forms import ClosureForm, IssueForm, BarrierForm, InterventionForm, NoticeForm, StudentForm
+from .models import (TERMS, Attendance, Barrier, Closure, Issue, ClassRoom, Intervention, Mark, Notice, Student,
                      Subject, Teaching)
 
 HEADERS = ["admission_no", "subject", "year", "term", "score"]
@@ -261,6 +261,9 @@ def attendance(request):
     if classroom:
         students = list(classroom.students.all())
         if request.method == "POST":
+            if Closure.objects.filter(date=date).exists():
+                messages.error(request, f"School was closed on {date}; attendance not saved.")
+                return redirect("attendance")
             present = set(request.POST.getlist("present"))
             with transaction.atomic():
                 for s in students:
@@ -422,3 +425,25 @@ def issues(request):
             return redirect("issues")
     return render(request, "school/issues.html", {
         "form": form, "principal": principal, "items": Issue.objects.select_related("reporter")})
+
+
+@login_required
+def closures(request):
+    principal = sv.is_principal(request.user)
+    form = ClosureForm()
+    if request.method == "POST":
+        if not principal:
+            raise PermissionDenied
+        if "toggle" in request.POST:
+            item = get_object_or_404(Closure, pk=to_int(request.POST["toggle"]))
+            item.recovered = not item.recovered
+            item.save(update_fields=["recovered"])
+            return redirect("closures")
+        form = ClosureForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("closures")
+    items = Closure.objects.all()
+    return render(request, "school/closures.html", {
+        "form": form, "principal": principal, "items": items,
+        "owed": sum(not i.recovered for i in items)})

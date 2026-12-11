@@ -1,5 +1,5 @@
 from django import forms
-from .models import Barrier, Issue, Intervention, Notice, Student
+from .models import Barrier, Closure, Issue, Intervention, Notice, Student
 
 
 class StudentForm(forms.ModelForm):
@@ -32,3 +32,10 @@ class IssueForm(forms.ModelForm):
     class Meta:
         model = Issue
         fields = ["category", "description", "urgent"]
+
+
+class ClosureForm(forms.ModelForm):
+    class Meta:
+        model = Closure
+        fields = ["date", "reason"]
+        widgets = {"date": forms.DateInput(attrs={"type": "date"})}

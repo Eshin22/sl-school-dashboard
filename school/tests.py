@@ -99,3 +99,11 @@ class AppTests(TestCase):
         self.client.post("/issues/", {"toggle": item.id})
         item.refresh_from_db()
         self.assertTrue(item.resolved)
+
+    def test_no_attendance_on_closed_day(self):
+        from .models import Closure
+        Closure.objects.create(date="2026-12-08", reason="Flooding")
+        self.login("teacher1")
+        room = ClassRoom.objects.get(class_teacher__username="teacher1")
+        self.client.post("/attendance/", {"class": room.id, "date": "2026-12-08"})
+        self.assertFalse(Attendance.objects.filter(date="2026-12-08").exists())

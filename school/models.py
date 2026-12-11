@@ -123,3 +123,12 @@ class Issue(models.Model):
 
     class Meta:
         ordering = ["resolved", "-urgent", "-created"]
+
+
+class Closure(models.Model):
+    date = models.DateField(unique=True)
+    reason = models.CharField(max_length=120)
+    recovered = models.BooleanField("lessons recovered", default=False)
+
+    class Meta:
+        ordering = ["-date"]
