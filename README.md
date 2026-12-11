@@ -22,3 +22,10 @@ Create the database and a `.env` file (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, D
 All data here is synthetic. Get permission first, change all passwords, set DEBUG = False,
 host behind HTTPS, use a dedicated database user instead of `postgres`, and arrange backups.
 Charts and styling load from a CDN, so the browser needs internet access.
+
+## Features for common school problems
+- **Dropout watch:** repeated or frequent absence
+- **Welfare:** barriers such as money, meals, transport or health (class teacher and principal only)
+- **Facility issues:** water, sanitation, safety and storm damage
+- **Closures:** days lost and whether lessons were recovered
+- **Staffing gaps:** class subjects with no teacher
