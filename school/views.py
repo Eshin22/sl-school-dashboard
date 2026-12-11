@@ -375,3 +375,10 @@ def intervention_done(request, pk):
     item.done = not item.done
     item.save(update_fields=["done"])
     return redirect("student", pk=item.student_id)
+
+
+@login_required
+def watch(request):
+    ctx = base_context(request)
+    ctx["rows"] = sv.absence_watch(ctx["students_qs"])
+    return render(request, "school/watch.html", ctx)

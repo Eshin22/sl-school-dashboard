@@ -120,3 +120,24 @@ def predict_next_term(students):
         return {}
     features = [[history[i][max(history[i])], attendance.get(i, 90)] for i in ids]
     return {i: round(100 * float(p)) for i, p in zip(ids, model.predict_proba(features)[:, 1])}
+
+
+def absence_watch(students, window=30):
+    """Students with 3+ absences in a row, or under 80% over their latest school days."""
+    students = list(students)
+    dates = list(Attendance.objects.filter(student__in=students).values_list("date", flat=True)
+                 .distinct().order_by("-date")[:window])
+    history = defaultdict(list)
+    for sid, present in (Attendance.objects.filter(student__in=students, date__in=dates)
+                         .order_by("-date").values_list("student", "present")):
+        history[sid].append(present)
+    rows = []
+    for s in students:
+        days = history[s.id]
+        if not days:
+            continue
+        streak = next((i for i, present in enumerate(days) if present), len(days))
+        rate = 100 * sum(days) / len(days)
+        if streak >= 3 or rate < 80:
+            rows.append({"student": s, "streak": streak, "rate": rate})
+    return sorted(rows, key=lambda r: (-r["streak"], r["rate"]))

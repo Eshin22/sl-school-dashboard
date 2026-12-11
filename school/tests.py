@@ -72,3 +72,12 @@ class AppTests(TestCase):
     def test_risk_rules(self):
         self.assertEqual(sv.risk(30, 3, 60, -10)[1], "High")
         self.assertEqual(sv.risk(70, 0, 96, 2)[1], "Low")
+
+    def test_dropout_watch_flags_consecutive_absence(self):
+        student = Student.objects.first()
+        for day in (9, 10, 11):
+            Attendance.objects.create(student=student, date=f"2026-12-{day:02}", present=False)
+        row = next(r for r in sv.absence_watch(Student.objects.all()) if r["student"] == student)
+        self.assertGreaterEqual(row["streak"], 3)
+        self.login("teacher1")
+        self.assertEqual(self.client.get("/watch/").status_code, 200)

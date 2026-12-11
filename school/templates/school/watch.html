@@ -1,0 +1,6 @@
+{% extends "school/base.html" %}
+{% block content %}<h1>Dropout watch</h1>
+<p class="text-muted">3 or more absences in a row, or under 80% attendance in the last 30 marked days. Contact the family early.</p>
+<div class="panel table-responsive"><table class="table"><tr><th>Student</th><th>Class</th><th>Absent in a row</th><th>Recent attendance</th><th>Guardian</th></tr>
+{% for r in rows %}<tr><td><a href="{% url 'student' r.student.id %}">{{ r.student.name }}</a></td><td>{{ r.student.classroom }}</td><td>{{ r.streak }}</td><td>{{ r.rate|floatformat:0 }}%</td><td>{{ r.student.guardian_phone|default:"-" }}</td></tr>{% empty %}<tr><td colspan="5">No students flagged.</td></tr>{% endfor %}
+</table></div>{% endblock %}

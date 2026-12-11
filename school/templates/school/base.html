@@ -22,6 +22,7 @@
     <a href="{% url 'marks' %}" class="{% if n == 'marks' %}on{% endif %}"><i class="bi bi-pencil-square"></i>Enter marks</a>
     <a href="{% url 'attendance' %}" class="{% if n == 'attendance' %}on{% endif %}"><i class="bi bi-calendar-check"></i>Attendance</a>
     <a href="{% url 'upload' %}" class="{% if n == 'upload' %}on{% endif %}"><i class="bi bi-upload"></i>Excel upload</a>
+    <a href="{% url 'watch' %}" class="{% if n == 'watch' %}on{% endif %}"><i class="bi bi-person-exclamation"></i>Dropout watch</a>
   </nav>
   {% endwith %}
   <div class="who">
